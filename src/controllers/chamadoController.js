@@ -27,6 +27,24 @@ class chamadoController {
             next(error);
         }
     }
+
+    static async atualizar(req, res, next) {
+        try {
+            const chamado = await chamadoService.atualizar(req.params.id, req.body, req.user);
+            return res.status(200).json(chamado);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    static async excluir(req, res, next) {
+        try {
+            const resultado = await chamadoService.excluir(req.params.id, req.user);
+            return res.status(200).json(resultado);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 module.exports = chamadoController;

@@ -64,6 +64,29 @@ class chamadoModel {
         );
         return rows[0];
     }
+
+    static async update(id, campos) {
+        const colunasPermitidas = ["tecnico_id", "prioridade", "status", "solucao"];
+        const colunas = Object.keys(campos).filter(coluna => colunasPermitidas.includes(coluna));
+
+        if (colunas.length === 0) {
+            return 0;
+        }
+
+        const set = colunas.map(coluna => `${coluna} = ?`).join(", ");
+        const valores = colunas.map(coluna => campos[coluna]);
+
+        const [result] = await db.query(
+            `UPDATE tb_chamados SET ${set} WHERE id = ?`,
+            [...valores, id]
+        );
+        return result.affectedRows;
+    }
+
+    static async delete(id) {
+        const [result] = await db.query("DELETE FROM tb_chamados WHERE id = ?", [id]);
+        return result.affectedRows;
+    }
 }
 
 module.exports = chamadoModel;

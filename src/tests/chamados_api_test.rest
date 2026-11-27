@@ -160,3 +160,145 @@ Authorization: Bearer {{TOKEN_TECNICO}}
 ### GET /chamados/999 — esperado: 404
 GET {{BASE}}/chamados/999
 Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ---------------------------------------------------------------
+### SPRINT 3 — RF07 (atualizar chamado) e RF08 (excluir chamado)
+
+### ADMIN atribui técnico ao chamado 2 — esperado: 200
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "tecnico_id": 2
+}
+
+### ADMIN troca o técnico responsável do chamado 2 — esperado: 200
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "tecnico_id": 1
+}
+
+### ADMIN altera a prioridade do chamado 2 — esperado: 200
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "prioridade": "BAIXA"
+}
+
+### ADMIN tenta EM_ATENDIMENTO sem técnico (chamado 4) — esperado: 400
+PUT {{BASE}}/chamados/4
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "status": "EM_ATENDIMENTO"
+}
+
+### ADMIN tenta CONCLUIDO sem solução (chamado 2 tem técnico, sem solução) — esperado: 400
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "status": "CONCLUIDO"
+}
+
+### ADMIN atribui técnico e inicia o atendimento juntos — esperado: 200
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "tecnico_id": 1,
+    "status": "EM_ATENDIMENTO"
+}
+
+### TECNICO (Carlos) conclui o chamado 2 atribuído a ele — esperado: 200
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+{
+    "status": "CONCLUIDO",
+    "solucao": "Reinstalado o ERP."
+}
+
+### TECNICO tenta alterar chamado de outro técnico (chamado 3) — esperado: 404
+PUT {{BASE}}/chamados/3
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+{
+    "status": "CONCLUIDO",
+    "solucao": "Acesso liberado."
+}
+
+### TECNICO tenta alterar a prioridade — esperado: 400
+PUT {{BASE}}/chamados/1
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+{
+    "prioridade": "ALTA"
+}
+
+### TECNICO tenta trocar o técnico responsável — esperado: 400
+PUT {{BASE}}/chamados/1
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+{
+    "tecnico_id": 2
+}
+
+### SOLICITANTE tenta atualizar um chamado — esperado: 403
+PUT {{BASE}}/chamados/1
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+{
+    "status": "CONCLUIDO"
+}
+
+### ADMIN atualiza campo não permitido (título) — esperado: 400
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "titulo": "Título alterado"
+}
+
+### ADMIN informa técnico inexistente — esperado: 400
+PUT {{BASE}}/chamados/2
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "tecnico_id": 999
+}
+
+### ---------------------------------------------------------------
+### RF08 — Exclusão de chamados (somente ADMIN)
+
+### SOLICITANTE tenta excluir — esperado: 403
+DELETE {{BASE}}/chamados/1
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### TECNICO tenta excluir — esperado: 403
+DELETE {{BASE}}/chamados/1
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### ADMIN exclui o chamado 4 — esperado: 200
+DELETE {{BASE}}/chamados/4
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ADMIN exclui chamado inexistente — esperado: 404
+DELETE {{BASE}}/chamados/999
+Authorization: Bearer {{TOKEN_ADMIN}}
