@@ -45,7 +45,7 @@ class chamadoService {
             categoria_id
         });
 
-        return chamadoModel.findById(id);
+        return await chamadoModel.findById(id);
     }
 
     static async listar(usuario) {
