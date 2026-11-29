@@ -50,18 +50,18 @@ class chamadoService {
 
     static async listar(usuario) {
         if (usuario.perfil === "SOLICITANTE") {
-            return chamadoModel.findAllBySolicitante(usuario.solicitante_id);
+            return await chamadoModel.findAllBySolicitante(usuario.solicitante_id);
         }
 
         if (usuario.perfil === "TECNICO") {
-            return chamadoModel.findAllByTecnico(usuario.tecnico_id);
+            return await chamadoModel.findAllByTecnico(usuario.tecnico_id);
         }
 
-        return chamadoModel.findAll();
+        return await chamadoModel.findAll();
     }
 
     static async buscarPorId(id, usuario) {
-        return this._buscarChamadoPermitido(id, usuario);
+        return await this._buscarChamadoPermitido(id, usuario);
     }
 
     static async atualizar(id, body, usuario) {
@@ -150,7 +150,7 @@ class chamadoService {
 
         await chamadoModel.update(id, atualizacoes);
 
-        return this._buscarChamadoPermitido(id, usuario);
+        return await this._buscarChamadoPermitido(id, usuario);
     }
 
     static async excluir(id, usuario) {
