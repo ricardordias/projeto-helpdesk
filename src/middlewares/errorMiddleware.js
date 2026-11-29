@@ -1,6 +1,8 @@
+const responderErro = require("../utils/responderErro");
+
 function errorMiddleware(err, req, res, next) {
     console.error(err);
-    return res.status(err.status || 500).json({ erro: err.message || "Erro interno do servidor" });
+    return responderErro(res, err);
 }
 
 module.exports = errorMiddleware;

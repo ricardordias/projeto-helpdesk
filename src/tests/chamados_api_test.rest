@@ -1,8 +1,8 @@
 @BASE = http://localhost:3000
 
-@TOKEN_SOLICITANTE = 
-@TOKEN_TECNICO =
-@TOKEN_ADMIN =
+@TOKEN_SOLICITANTE = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwibm9tZSI6IkFuYSBTb3V6YSIsImVtYWlsIjoiYW5hLnNvdXphQGVtcHJlc2EuY29tIiwicGVyZmlsIjoiU09MSUNJVEFOVEUiLCJzb2xpY2l0YW50ZV9pZCI6MSwidGVjbmljb19pZCI6bnVsbCwiaWF0IjoxNzk1ODE3NzM3LCJleHAiOjE3OTU4NDY1Mzd9.t_l04CCfUkrdjBGmaVOOWADADIM79gmOZ1BhKVpMQtY
+@TOKEN_TECNICO = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwibm9tZSI6IkNhcmxvcyBQZXJlaXJhIiwiZW1haWwiOiJjYXJsb3MucGVyZWlyYUBoZWxwZGVzay5jb20iLCJwZXJmaWwiOiJURUNOSUNPIiwic29saWNpdGFudGVfaWQiOm51bGwsInRlY25pY29faWQiOjEsImlhdCI6MTc5NTgxNzc1NywiZXhwIjoxNzk1ODQ2NTU3fQ.UhOfdqVCXSsPBA8Ww_1vNSwv8f6dagi4-tmfQaxFk_E
+@TOKEN_ADMIN = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwibm9tZSI6IkFkbWluaXN0cmFkb3IiLCJlbWFpbCI6ImFkbWluQGhlbHBkZXNrLmNvbSIsInBlcmZpbCI6IkFETUlOIiwic29saWNpdGFudGVfaWQiOm51bGwsInRlY25pY29faWQiOm51bGwsImlhdCI6MTc5NTgxNzc3OCwiZXhwIjoxNzk1ODQ2NTc4fQ.Q6MDU4Vtsfap64gqZ3yGKFzRpLM-yAZ0kRjfRmij9Dk
 
 ### ---------------------------------------------------------------
 ### LOGIN — SOLICITANTE (Ana)
@@ -296,7 +296,7 @@ DELETE {{BASE}}/chamados/1
 Authorization: Bearer {{TOKEN_TECNICO}}
 
 ### ADMIN exclui o chamado 4 — esperado: 200
-DELETE {{BASE}}/chamados/4
+DELETE {{BASE}}/chamados/2
 Authorization: Bearer {{TOKEN_ADMIN}}
 
 ### ADMIN exclui chamado inexistente — esperado: 404
