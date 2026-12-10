@@ -48,16 +48,35 @@ class chamadoService {
         return await chamadoModel.findById(id);
     }
 
-    static async listar(usuario) {
+    static async listar(usuario, query = {}) {
+        const { status, prioridade } = query;
+
+        if (status !== undefined && status !== "" && !STATUS_VALIDOS.includes(status)) {
+            const error = new Error("Status inválido. Use ABERTO, EM_ATENDIMENTO ou CONCLUIDO.");
+            error.status = 400;
+            throw error;
+        }
+
+        if (prioridade !== undefined && prioridade !== "" && !PRIORIDADES_VALIDAS.includes(prioridade)) {
+            const error = new Error("Prioridade inválida. Use BAIXA, MEDIA ou ALTA.");
+            error.status = 400;
+            throw error;
+        }
+
+        const filtros = {
+            status: status || undefined,
+            prioridade: prioridade || undefined
+        };
+
         if (usuario.perfil === "SOLICITANTE") {
-            return await chamadoModel.findAllBySolicitante(usuario.solicitante_id);
+            return await chamadoModel.findAllBySolicitante(usuario.solicitante_id, filtros);
         }
 
         if (usuario.perfil === "TECNICO") {
-            return await chamadoModel.findAllByTecnico(usuario.tecnico_id);
+            return await chamadoModel.findAllByTecnico(usuario.tecnico_id, filtros);
         }
 
-        return await chamadoModel.findAll();
+        return await chamadoModel.findAll(filtros);
     }
 
     static async buscarPorId(id, usuario) {

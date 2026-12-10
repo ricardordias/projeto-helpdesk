@@ -7,17 +7,19 @@ const categoriasRoutes = require("./routes/categoriaRoute");
 const tecnicosRoutes = require("./routes/tecnicoRoute");
 const solicitantesRoutes = require("./routes/solicitanteRoute");
 const chamadosRoutes = require("./routes/chamadoRoute");
+const relatoriosRoutes = require("./routes/relatorioRoute");
 const errorMiddleware = require("./middlewares/errorMiddleware");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/author", authRoutes); 
+app.use("/author", authRoutes);
 app.use("/categorias", categoriasRoutes);
 app.use("/tecnicos", tecnicosRoutes);
 app.use("/solicitantes", solicitantesRoutes);
 app.use("/chamados", chamadosRoutes);
+app.use("/relatorios", relatoriosRoutes);
 
 // 404 — DEPOIS das rotas, ANTES do errorHandler
 app.use((req, res) => {
