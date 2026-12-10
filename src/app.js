@@ -14,7 +14,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/author", authRoutes);
+app.use("/auth", authRoutes);
 app.use("/categorias", categoriasRoutes);
 app.use("/tecnicos", tecnicosRoutes);
 app.use("/solicitantes", solicitantesRoutes);

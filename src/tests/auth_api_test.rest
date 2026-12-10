@@ -4,7 +4,7 @@
 @TOKEN_TECNICO = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwibm9tZSI6IkNhcmxvcyBQZXJlaXJhIiwiZW1haWwiOiJjYXJsb3MucGVyZWlyYUBoZWxwZGVzay5jb20iLCJwZXJmaWwiOiJURUNOSUNPIiwic29saWNpdGFudGVfaWQiOm51bGwsInRlY25pY29faWQiOjEsImlhdCI6MTc5NTA5Nzk1OCwiZXhwIjoxNzk1MTI2NzU4fQ.h4k8pgEeDd2PnsF--8om42eosbPaFPsM7jk-GAyMPz0
 
 ### Login ADMIN — esperado: 200 + token
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -13,7 +13,7 @@ Content-Type: application/json
 }
 
 ### Login SOLICITANTE (Ana) — esperado: 200 + token
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -22,7 +22,7 @@ Content-Type: application/json
 }
 
 ### Login TECNICO (Carlos) — esperado: 200 + token
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -31,7 +31,7 @@ Content-Type: application/json
 }
 
 ### Login com senha errada — esperado: 401 (mensagem genérica)
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -40,7 +40,7 @@ Content-Type: application/json
 }
 
 ### Login com e-mail inexistente — esperado: 401 (mesma mensagem genérica)
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -49,7 +49,7 @@ Content-Type: application/json
 }
 
 ### Login sem campos — esperado: 400
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {}

@@ -51,6 +51,25 @@ class usuarioService {
             }
         };
     }
+
+    static async buscarAutenticado(id) {
+        const usuario = await usuarioModel.findById(id);
+
+        if (!usuario) {
+            const error = new Error("Usuário não encontrado.");
+            error.status = 404;
+            throw error;
+        }
+
+        return {
+            id: usuario.id,
+            nome: usuario.nome,
+            email: usuario.email,
+            perfil: usuario.perfil,
+            solicitante_id: usuario.solicitante_id,
+            tecnico_id: usuario.tecnico_id
+        };
+    }
 }
 
 module.exports = usuarioService;

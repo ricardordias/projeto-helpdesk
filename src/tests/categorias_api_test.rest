@@ -6,7 +6,7 @@ GET {{BASE}}/categorias
 Authorization: Bearer {{TOKEN}}
 
 ### Login para obter token
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {

@@ -6,7 +6,7 @@
 
 ### ---------------------------------------------------------------
 ### LOGIN — SOLICITANTE (Ana)
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -15,7 +15,7 @@ Content-Type: application/json
 }
 
 ### LOGIN — SOLICITANTE (Bruno)
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -24,7 +24,7 @@ Content-Type: application/json
 }
 
 ### LOGIN — TECNICO (Carlos)
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
@@ -33,7 +33,7 @@ Content-Type: application/json
 }
 
 ### LOGIN — ADMIN
-POST {{BASE}}/author/login
+POST {{BASE}}/auth/login
 Content-Type: application/json
 
 {
