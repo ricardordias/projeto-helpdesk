@@ -23,23 +23,67 @@ class chamadoModel {
         return result.insertId;
     }
 
-    static async findAll() {
-        const [rows] = await db.query(`${SELECT_CHAMADO} ORDER BY c.criado_em DESC`);
-        return rows;
-    }
+    static async findAll({ status, prioridade, solicitante_id, tecnico_id } = {}) {
+        const condicoes = [];
+        const valores = [];
 
-    static async findAllBySolicitante(solicitante_id) {
+        if (solicitante_id !== undefined) {
+            condicoes.push("c.solicitante_id = ?");
+            valores.push(solicitante_id);
+        }
+
+        if (tecnico_id !== undefined) {
+            condicoes.push("c.tecnico_id = ?");
+            valores.push(tecnico_id);
+        }
+
+        if (status) {
+            condicoes.push("c.status = ?");
+            valores.push(status);
+        }
+
+        if (prioridade) {
+            condicoes.push("c.prioridade = ?");
+            valores.push(prioridade);
+        }
+
+        const where = condicoes.length > 0 ? `WHERE ${condicoes.join(" AND ")}` : "";
         const [rows] = await db.query(
-            `${SELECT_CHAMADO} WHERE c.solicitante_id = ? ORDER BY c.criado_em DESC`,
-            [solicitante_id]
+            `${SELECT_CHAMADO} ${where} ORDER BY c.criado_em DESC`,
+            valores
         );
         return rows;
     }
 
-    static async findAllByTecnico(tecnico_id) {
+    static async findAllBySolicitante(solicitante_id, filtros = {}) {
+        return await this.findAll({ ...filtros, solicitante_id });
+    }
+
+    static async findAllByTecnico(tecnico_id, filtros = {}) {
+        return await this.findAll({ ...filtros, tecnico_id });
+    }
+
+    static async contarPorStatus({ solicitante_id, tecnico_id } = {}) {
+        const condicoes = [];
+        const valores = [];
+
+        if (solicitante_id !== undefined) {
+            condicoes.push("solicitante_id = ?");
+            valores.push(solicitante_id);
+        }
+
+        if (tecnico_id !== undefined) {
+            condicoes.push("tecnico_id = ?");
+            valores.push(tecnico_id);
+        }
+
+        const where = condicoes.length > 0 ? `WHERE ${condicoes.join(" AND ")}` : "";
         const [rows] = await db.query(
-            `${SELECT_CHAMADO} WHERE c.tecnico_id = ? ORDER BY c.criado_em DESC`,
-            [tecnico_id]
+            `SELECT status, COUNT(*) AS quantidade
+             FROM tb_chamados
+             ${where}
+             GROUP BY status`,
+            valores
         );
         return rows;
     }

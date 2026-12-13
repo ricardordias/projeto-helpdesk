@@ -1,0 +1,102 @@
+@BASE = http://localhost:3000
+@TOKEN_ADMIN =
+@TOKEN_SOLICITANTE =
+@TOKEN_TECNICO =
+
+### ---------------------------------------------------------------
+### RF02 — Consultar usuário autenticado
+
+### GET /auth/me sem token — esperado: 401
+GET {{BASE}}/auth/me
+
+### GET /auth/me como ADMIN — esperado: 200 (solicitante_id e tecnico_id nulos)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### GET /auth/me como SOLICITANTE — esperado: 200 (com solicitante_id)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### GET /auth/me como TECNICO — esperado: 200 (com tecnico_id)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### ---------------------------------------------------------------
+### RF03 e RN12 — CRUD de solicitantes (somente ADMIN)
+
+### Listar solicitantes sem token — esperado: 401
+GET {{BASE}}/solicitantes
+
+### Listar solicitantes como SOLICITANTE — esperado: 403
+GET {{BASE}}/solicitantes
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### Listar solicitantes como TECNICO — esperado: 403
+GET {{BASE}}/solicitantes
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### Listar solicitantes como ADMIN — esperado: 200
+GET {{BASE}}/solicitantes
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Consultar solicitante por ID — esperado: 200
+GET {{BASE}}/solicitantes/1
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Consultar solicitante inexistente — esperado: 404
+GET {{BASE}}/solicitantes/999
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Cadastrar solicitante (nome, email e setor) — esperado: 201
+POST {{BASE}}/solicitantes
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Fernanda Costa",
+    "email": "fernanda.costa@empresa.com",
+    "setor": "Comercial"
+}
+
+### Cadastrar solicitante sem campos obrigatórios — esperado: 400
+POST {{BASE}}/solicitantes
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Incompleto"
+}
+
+### Editar solicitante — esperado: 200 (não altera e-mail de login)
+PUT {{BASE}}/solicitantes/3
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Fernanda Costa Silva",
+    "email": "fernanda.silva@empresa.com",
+    "setor": "Vendas"
+}
+
+### Editar solicitante inexistente — esperado: 404
+PUT {{BASE}}/solicitantes/999
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Teste",
+    "email": "teste@empresa.com",
+    "setor": "TI"
+}
+
+### Excluir solicitante com chamados ou conta vinculada (RN12) — esperado: 409
+DELETE {{BASE}}/solicitantes/1
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Excluir solicitante sem vínculos — esperado: 204
+DELETE {{BASE}}/solicitantes/3
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Excluir solicitante inexistente — esperado: 404
+DELETE {{BASE}}/solicitantes/999
+Authorization: Bearer {{TOKEN_ADMIN}}

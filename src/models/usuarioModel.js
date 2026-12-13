@@ -1,6 +1,15 @@
 const db = require("../config/database");
 
 class usuarioModel {
+    static async findById(id) {
+        const [rows] = await db.query(
+            `SELECT id, nome, email, perfil, solicitante_id, tecnico_id
+             FROM tb_usuarios WHERE id = ?`,
+            [id]
+        );
+        return rows[0];
+    }
+
     static async findByEmail(email) {
         const [rows] = await db.query(
             `SELECT id, nome, email, senha_hash, perfil, solicitante_id, tecnico_id

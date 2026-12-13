@@ -10,6 +10,15 @@ class authController {
             return responderErro(res, error);
         }
     }
+
+    static async me(req, res) {
+        try {
+            const usuario = await usuarioService.buscarAutenticado(req.user.id);
+            return res.status(200).json(usuario);
+        } catch (error) {
+            return responderErro(res, error);
+        }
+    }
 }
 
 module.exports = authController;

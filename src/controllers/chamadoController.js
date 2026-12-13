@@ -13,7 +13,7 @@ class chamadoController {
 
     static async listar(req, res) {
         try {
-            const chamados = await chamadoService.listar(req.user);
+            const chamados = await chamadoService.listar(req.user, req.query);
             return res.status(200).json(chamados);
         } catch (error) {
             return responderErro(res, error);
