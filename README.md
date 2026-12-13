@@ -19,20 +19,25 @@ cd projeto-helpdesk
 npm install
 ```
 
-3. Crie o banco de dados e importe os scripts de estrutura e seed:
-```bash
-mysql -u root -p < src/database/create_database.sql
-mysql -u root -p db_helpdesk < sql/schema.sql
-mysql -u root -p db_helpdesk < src/database/seed_data.sql
-```
-
-## Variáveis de ambiente
-1. Crie um arquivo `.env` na raiz do projeto
+3. Configure o arquivo `.env` com as credenciais do MySQL (veja [Variáveis de ambiente](#variáveis-de-ambiente)):
 ```bash
 cp .env.example .env      # ajuste as credenciais
 ```
 
-O arquivo deve ter o seguinte conteúdo:
+4. Crie o banco de dados e as tabelas a partir de `sql/schema.sql`:
+```bash
+mysql -u root -p < src/database/create_database.sql
+mysql -u root -p db_helpdesk < sql/schema.sql
+```
+
+5. Popule os dados de demonstração com `scripts/seed.js`, que gera os hashes das senhas:
+```bash
+npm run seed
+```
+
+## Variáveis de ambiente
+
+O arquivo `.env` deve ter o seguinte conteúdo:
 
 ```env
 PORT=3000
@@ -44,6 +49,22 @@ DB_DATABASE=db_helpdesk
 JWT_SECRET=sua_chave_secreta_super_segura
 JWT_EXPIRES_IN=8h
 ```
+
+## Dados de demonstração
+
+Depois de rodar `npm run seed`, as contas abaixo ficam disponíveis (todas com a senha `senha123`):
+
+| Perfil | E-mail de login |
+|---|---|
+| ADMIN | admin@helpdesk.com |
+| SOLICITANTE | ana.souza@empresa.com |
+| SOLICITANTE | bruno.lima@empresa.com |
+| TECNICO | carlos.pereira@helpdesk.com |
+| TECNICO | daniela.rocha@helpdesk.com |
+
+## Login
+
+O `POST /auth/login` recebe e-mail e senha e retorna um token JWT. Nas demais rotas, envie o token no cabeçalho `Authorization: Bearer <token>`.
 
 ## Configurar nome e e-mail do git
 ```bash
