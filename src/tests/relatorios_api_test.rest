@@ -1,7 +1,35 @@
 @BASE = http://localhost:3000
-@TOKEN_ADMIN =
-@TOKEN_SOLICITANTE =
-@TOKEN_TECNICO =
+@TOKEN_ADMIN = 
+@TOKEN_SOLICITANTE = 
+@TOKEN_TECNICO = 
+
+### ---------------------------------------------------------------
+### LOGIN — ADMIN
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@helpdesk.com",
+    "senha": "senha123"
+}
+
+### LOGIN — SOLICITANTE (Ana)
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "ana.souza@empresa.com",
+    "senha": "senha123"
+}
+
+### LOGIN — TECNICO (Carlos)
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "carlos.pereira@helpdesk.com",
+    "senha": "senha123"
+}
 
 ### ---------------------------------------------------------------
 ### RF09 — Filtros em GET /chamados (status, prioridade e combinados)
