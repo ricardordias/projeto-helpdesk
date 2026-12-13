@@ -1,55 +1,50 @@
 @BASE = http://localhost:3000
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_SOLICITANTE_BRUNO = {{loginSolicitanteBruno.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
 
-@TOKEN_SOLICITANTE = 
-@TOKEN_TECNICO = 
-@TOKEN_ADMIN = 
-
-### ---------------------------------------------------------------
-### LOGIN — SOLICITANTE (Ana)
+### Logins para capturar os tokens (execute antes das demais requisições)
+# @name loginSolicitante
 POST {{BASE}}/auth/login
 Content-Type: application/json
 
-{
-    "email": "ana.souza@empresa.com",
-    "senha": "senha123"
-}
+{ "email": "ana.souza@empresa.com", "senha": "senha123" }
 
-### LOGIN — SOLICITANTE (Bruno)
+###
+# @name loginSolicitanteBruno
 POST {{BASE}}/auth/login
 Content-Type: application/json
 
-{
-    "email": "bruno.lima@empresa.com",
-    "senha": "senha123"
-}
+{ "email": "bruno.lima@empresa.com", "senha": "senha123" }
 
-### LOGIN — TECNICO (Carlos)
+###
+# @name loginTecnico
 POST {{BASE}}/auth/login
 Content-Type: application/json
 
-{
-    "email": "carlos.pereira@helpdesk.com",
-    "senha": "senha123"
-}
+{ "email": "carlos.pereira@helpdesk.com", "senha": "senha123" }
 
-### LOGIN — ADMIN
+###
+# @name loginAdmin
 POST {{BASE}}/auth/login
 Content-Type: application/json
 
-{
-    "email": "admin@helpdesk.com",
-    "senha": "senha123"
-}
+{ "email": "admin@helpdesk.com", "senha": "senha123" }
 
-### ---------------------------------------------------------------
-### SEM TOKEN — esperado: 401
+### ===============================================================
+### Autenticação das rotas de chamados
+
+### GET /chamados sem token — esperado: 401
 GET {{BASE}}/chamados
 
-### TOKEN INVÁLIDO — esperado: 401
+### GET /chamados com token inválido — esperado: 401
 GET {{BASE}}/chamados
 Authorization: Bearer token_invalido
 
-### ---------------------------------------------------------------
+### ===============================================================
+### RF05 — Abrir chamado (somente SOLICITANTE)
+
 ### POST /chamados como SOLICITANTE — esperado: 201
 POST {{BASE}}/chamados
 Content-Type: application/json
@@ -86,7 +81,7 @@ Authorization: Bearer {{TOKEN_ADMIN}}
     "categoria_id": 1
 }
 
-### POST com solicitante_id no body — esperado: 400
+### POST com solicitante_id no body (RN06) — esperado: 400
 POST {{BASE}}/chamados
 Content-Type: application/json
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
@@ -99,7 +94,7 @@ Authorization: Bearer {{TOKEN_SOLICITANTE}}
     "solicitante_id": 2
 }
 
-### POST com prioridade inválida — esperado: 400
+### POST com prioridade inválida (RN02) — esperado: 400
 POST {{BASE}}/chamados
 Content-Type: application/json
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
@@ -111,7 +106,7 @@ Authorization: Bearer {{TOKEN_SOLICITANTE}}
     "categoria_id": 1
 }
 
-### POST com categoria inexistente — esperado: 400
+### POST com categoria inexistente (RN05) — esperado: 400
 POST {{BASE}}/chamados
 Content-Type: application/json
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
@@ -123,20 +118,63 @@ Authorization: Bearer {{TOKEN_SOLICITANTE}}
     "categoria_id": 999
 }
 
-### ---------------------------------------------------------------
-### GET /chamados como SOLICITANTE (Ana) — só os dela (ids 1 e 2)
+### POST sem corpo — esperado: 400
+POST {{BASE}}/chamados
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### ===============================================================
+### RF06 — Listar chamados (escopo por perfil)
+
+### GET /chamados como SOLICITANTE (Ana) — só os dela
 GET {{BASE}}/chamados
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
 
-### GET /chamados como TECNICO (Carlos) — só os dele (id 1)
+### GET /chamados como SOLICITANTE (Bruno) — só os dele
+GET {{BASE}}/chamados
+Authorization: Bearer {{TOKEN_SOLICITANTE_BRUNO}}
+
+### GET /chamados como TECNICO (Carlos) — só os atribuídos a ele
 GET {{BASE}}/chamados
 Authorization: Bearer {{TOKEN_TECNICO}}
 
-### GET /chamados como ADMIN — todos (1, 2, 3, 4 + o criado agora)
+### GET /chamados como ADMIN — todos
 GET {{BASE}}/chamados
 Authorization: Bearer {{TOKEN_ADMIN}}
 
-### ---------------------------------------------------------------
+### ===============================================================
+### RF09 — Filtrar chamados (status, prioridade e combinados)
+
+### ADMIN filtra por status=ABERTO — esperado: 200
+GET {{BASE}}/chamados?status=ABERTO
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ADMIN filtra por prioridade=ALTA — esperado: 200
+GET {{BASE}}/chamados?prioridade=ALTA
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ADMIN combina status=ABERTO e prioridade=ALTA — esperado: 200
+GET {{BASE}}/chamados?status=ABERTO&prioridade=ALTA
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### SOLICITANTE filtra por status=ABERTO (apenas seus chamados) — esperado: 200
+GET {{BASE}}/chamados?status=ABERTO
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### TECNICO filtra por status=EM_ATENDIMENTO (apenas atribuídos a ele) — esperado: 200
+GET {{BASE}}/chamados?status=EM_ATENDIMENTO
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### Filtro com status inválido — esperado: 400
+GET {{BASE}}/chamados?status=INVALIDO
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Filtro com prioridade inválida — esperado: 400
+GET {{BASE}}/chamados?prioridade=URGENTE
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ===============================================================
+### RF06 — Consultar chamado por identificador (escopo por perfil)
+
 ### GET /chamados/1 como ADMIN — esperado: 200 (mostra técnico Carlos)
 GET {{BASE}}/chamados/1
 Authorization: Bearer {{TOKEN_ADMIN}}
@@ -150,7 +188,7 @@ GET {{BASE}}/chamados/2
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
 
 ### GET /chamados/3 como SOLICITANTE (Ana, NÃO é dela) — esperado: 404
-GET {{BASE}}/chamados/5
+GET {{BASE}}/chamados/3
 Authorization: Bearer {{TOKEN_SOLICITANTE}}
 
 ### GET /chamados/2 como TECNICO (Carlos, NÃO é dele) — esperado: 404
@@ -161,8 +199,8 @@ Authorization: Bearer {{TOKEN_TECNICO}}
 GET {{BASE}}/chamados/999
 Authorization: Bearer {{TOKEN_ADMIN}}
 
-### ---------------------------------------------------------------
-### SPRINT 3 — RF07 (atualizar chamado) e RF08 (excluir chamado)
+### ===============================================================
+### RF07 — Atualizar chamado (regras por perfil)
 
 ### ADMIN atribui técnico ao chamado 2 — esperado: 200
 PUT {{BASE}}/chamados/2
@@ -200,7 +238,7 @@ Authorization: Bearer {{TOKEN_ADMIN}}
     "status": "EM_ATENDIMENTO"
 }
 
-### ADMIN tenta CONCLUIDO sem solução (chamado 2 tem técnico, sem solução) — esperado: 400
+### ADMIN tenta CONCLUIDO sem solução (chamado 2) — esperado: 400
 PUT {{BASE}}/chamados/2
 Content-Type: application/json
 Authorization: Bearer {{TOKEN_ADMIN}}
@@ -284,8 +322,12 @@ Authorization: Bearer {{TOKEN_ADMIN}}
     "tecnico_id": 999
 }
 
-### ---------------------------------------------------------------
-### RF08 — Exclusão de chamados (somente ADMIN)
+### PUT sem corpo — esperado: 400
+PUT {{BASE}}/chamados/1
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ===============================================================
+### RF08 — Excluir chamado (somente ADMIN)
 
 ### SOLICITANTE tenta excluir — esperado: 403
 DELETE {{BASE}}/chamados/1
@@ -295,7 +337,7 @@ Authorization: Bearer {{TOKEN_SOLICITANTE}}
 DELETE {{BASE}}/chamados/1
 Authorization: Bearer {{TOKEN_TECNICO}}
 
-### ADMIN exclui o chamado 4 — esperado: 200
+### ADMIN exclui o chamado 2 — esperado: 200 (mensagem de exclusão)
 DELETE {{BASE}}/chamados/2
 Authorization: Bearer {{TOKEN_ADMIN}}
 

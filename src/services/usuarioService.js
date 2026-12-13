@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 const usuarioModel = require("../models/usuarioModel");
 
 class usuarioService {
-    static async login({ email, senha }) {
+    static async login({ email, senha } = {}) {
         if (!email || !senha) {
             const error = new Error("E-mail e senha são obrigatórios.");
             error.status = 400;

@@ -1,27 +1,30 @@
 @BASE = http://localhost:3000
-@TOKEN_ADMIN =
-@TOKEN_SOLICITANTE =
-@TOKEN_TECNICO =
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
 
-### ---------------------------------------------------------------
-### RF02 — Consultar usuário autenticado
+### Logins para capturar os tokens (execute antes das demais requisições)
+# @name loginAdmin
+POST {{BASE}}/auth/login
+Content-Type: application/json
 
-### GET /auth/me sem token — esperado: 401
-GET {{BASE}}/auth/me
+{ "email": "admin@helpdesk.com", "senha": "senha123" }
 
-### GET /auth/me como ADMIN — esperado: 200 (solicitante_id e tecnico_id nulos)
-GET {{BASE}}/auth/me
-Authorization: Bearer {{TOKEN_ADMIN}}
+###
+# @name loginSolicitante
+POST {{BASE}}/auth/login
+Content-Type: application/json
 
-### GET /auth/me como SOLICITANTE — esperado: 200 (com solicitante_id)
-GET {{BASE}}/auth/me
-Authorization: Bearer {{TOKEN_SOLICITANTE}}
+{ "email": "ana.souza@empresa.com", "senha": "senha123" }
 
-### GET /auth/me como TECNICO — esperado: 200 (com tecnico_id)
-GET {{BASE}}/auth/me
-Authorization: Bearer {{TOKEN_TECNICO}}
+###
+# @name loginTecnico
+POST {{BASE}}/auth/login
+Content-Type: application/json
 
-### ---------------------------------------------------------------
+{ "email": "carlos.pereira@helpdesk.com", "senha": "senha123" }
+
+### ===============================================================
 ### RF03 e RN12 — CRUD de solicitantes (somente ADMIN)
 
 ### Listar solicitantes sem token — esperado: 401
@@ -66,6 +69,10 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 {
     "nome": "Incompleto"
 }
+
+### Cadastrar solicitante sem corpo — esperado: 400
+POST {{BASE}}/solicitantes
+Authorization: Bearer {{TOKEN_ADMIN}}
 
 ### Editar solicitante — esperado: 200 (não altera e-mail de login)
 PUT {{BASE}}/solicitantes/3

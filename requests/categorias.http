@@ -1,0 +1,43 @@
+@BASE = http://localhost:3000
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
+
+### Logins para capturar os tokens (execute antes das demais requisições)
+# @name loginAdmin
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@helpdesk.com", "senha": "senha123" }
+
+###
+# @name loginSolicitante
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana.souza@empresa.com", "senha": "senha123" }
+
+###
+# @name loginTecnico
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "carlos.pereira@helpdesk.com", "senha": "senha123" }
+
+### ===============================================================
+### RF04 — Consultar categorias (permitido a todos os perfis)
+
+### Listar categorias sem token — esperado: 401
+GET {{BASE}}/categorias
+
+### Listar categorias como SOLICITANTE — esperado: 200
+GET {{BASE}}/categorias
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### Listar categorias como TECNICO — esperado: 200
+GET {{BASE}}/categorias
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### Listar categorias como ADMIN — esperado: 200
+GET {{BASE}}/categorias
+Authorization: Bearer {{TOKEN_ADMIN}}
