@@ -1,0 +1,102 @@
+@BASE = http://localhost:3000
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
+
+### Logins para capturar os tokens (execute antes das demais requisições)
+# @name loginAdmin
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@helpdesk.com", "senha": "senha123" }
+
+###
+# @name loginSolicitante
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana.souza@empresa.com", "senha": "senha123" }
+
+###
+# @name loginTecnico
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "carlos.pereira@helpdesk.com", "senha": "senha123" }
+
+### ===============================================================
+### RF04 — Consultar a lista de técnicos
+
+### Listar técnicos sem token — esperado: 401
+GET {{BASE}}/tecnicos
+
+### SOLICITANTE tenta listar técnicos — esperado: 403
+GET {{BASE}}/tecnicos
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### TECNICO lista técnicos — esperado: 200 + 2 itens
+GET {{BASE}}/tecnicos
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+### ADMIN lista técnicos — esperado: 200 + 2 itens
+GET {{BASE}}/tecnicos
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ===============================================================
+### Cadastro de técnico (recurso extra da API; apenas ADMIN)
+
+### Cadastrar técnico sem token — esperado: 401
+POST {{BASE}}/tecnicos
+Content-Type: application/json
+
+{
+    "nome": "Eduardo Santos",
+    "email": "eduardo.santos@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Cadastrar técnico como ADMIN — esperado: 201
+POST {{BASE}}/tecnicos
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Eduardo Santos",
+    "email": "eduardo.santos@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Cadastrar técnico como TECNICO — esperado: 403
+POST {{BASE}}/tecnicos
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_TECNICO}}
+
+{
+    "nome": "Eduardo Santos",
+    "email": "eduardo.santos@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Cadastrar técnico com e-mail duplicado — esperado: 400
+POST {{BASE}}/tecnicos
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Eduardo Santos",
+    "email": "carlos.pereira@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Cadastrar técnico sem campos obrigatórios — esperado: 400
+POST {{BASE}}/tecnicos
+Content-Type: application/json
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+{
+    "nome": "Eduardo Santos"
+}
+
+### Cadastrar técnico sem corpo — esperado: 400
+POST {{BASE}}/tecnicos
+Authorization: Bearer {{TOKEN_ADMIN}}

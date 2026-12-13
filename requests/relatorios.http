@@ -1,0 +1,43 @@
+@BASE = http://localhost:3000
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
+
+### Logins para capturar os tokens (execute antes das demais requisições)
+# @name loginAdmin
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@helpdesk.com", "senha": "senha123" }
+
+###
+# @name loginSolicitante
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana.souza@empresa.com", "senha": "senha123" }
+
+###
+# @name loginTecnico
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{ "email": "carlos.pereira@helpdesk.com", "senha": "senha123" }
+
+### ===============================================================
+### RF10 — Quantidade de chamados por status (COUNT + GROUP BY)
+
+### Relatório sem token — esperado: 401
+GET {{BASE}}/relatorios/chamados-por-status
+
+### Relatório como ADMIN (todos os chamados) — esperado: 200
+GET {{BASE}}/relatorios/chamados-por-status
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### Relatório como SOLICITANTE (somente os próprios) — esperado: 200
+GET {{BASE}}/relatorios/chamados-por-status
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### Relatório como TECNICO (somente os atribuídos a ele) — esperado: 200
+GET {{BASE}}/relatorios/chamados-por-status
+Authorization: Bearer {{TOKEN_TECNICO}}

@@ -9,7 +9,7 @@ const CAMPOS_ATUALIZAVEIS_ADMIN = ["tecnico_id", "prioridade", "status", "soluca
 const CAMPOS_ATUALIZAVEIS_TECNICO = ["status", "solucao"];
 
 class chamadoService {
-    static async criar(body, usuario) {
+    static async criar(body = {}, usuario) {
         const { titulo, descricao, prioridade, categoria_id } = body;
 
         if (!titulo || !descricao || !prioridade || !categoria_id) {

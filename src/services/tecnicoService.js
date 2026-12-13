@@ -7,7 +7,7 @@ class tecnicoService {
         return tecnicoModel.findAll();
     }
 
-    static async criar({ nome, email, senha }) {
+    static async criar({ nome, email, senha } = {}) {
         if (!nome || !email || !senha) {
             const error = new Error("Nome, e-mail e senha são obrigatórios.");
             error.status = 400;

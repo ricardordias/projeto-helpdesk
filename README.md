@@ -43,9 +43,10 @@ O arquivo `.env` deve ter o seguinte conteúdo:
 PORT=3000
 BASE=http://localhost:3000
 DB_HOST=localhost
+DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=sua_senha
-DB_DATABASE=db_helpdesk
+DB_NAME=db_helpdesk
 JWT_SECRET=sua_chave_secreta_super_segura
 JWT_EXPIRES_IN=8h
 ```
@@ -65,6 +66,60 @@ Depois de rodar `npm run seed`, as contas abaixo ficam disponíveis (todas com a
 ## Login
 
 O `POST /auth/login` recebe e-mail e senha e retorna um token JWT. Nas demais rotas, envie o token no cabeçalho `Authorization: Bearer <token>`.
+
+## Execução
+
+```bash
+npm start      # inicia a API
+npm run dev    # inicia com nodemon (reinicia ao salvar)
+```
+
+A API sobe em `http://localhost:3000` (ou na porta definida em `PORT`).
+
+## Endpoints
+
+| Requisito | Método | Rota | Acesso |
+|---|---|---|---|
+| RF01 | POST | `/auth/login` | Público |
+| RF02 | GET | `/auth/me` | Todos os perfis |
+| RF03 | GET | `/solicitantes` | ADMIN |
+| RF03 | GET | `/solicitantes/:id` | ADMIN |
+| RF03 | POST | `/solicitantes` | ADMIN |
+| RF03 | PUT | `/solicitantes/:id` | ADMIN |
+| RF03 | DELETE | `/solicitantes/:id` | ADMIN |
+| RF04 | GET | `/categorias` | Todos os perfis |
+| RF04 | GET | `/tecnicos` | TECNICO e ADMIN |
+| RF05 | POST | `/chamados` | SOLICITANTE |
+| RF06 / RF09 | GET | `/chamados` | Todos (escopo por perfil) |
+| RF06 | GET | `/chamados/:id` | Todos (escopo por perfil) |
+| RF07 | PUT | `/chamados/:id` | TECNICO (atribuídos) e ADMIN |
+| RF08 | DELETE | `/chamados/:id` | ADMIN |
+| RF10 | GET | `/relatorios/chamados-por-status` | Todos (escopo por perfil) |
+
+Filtros de `GET /chamados`:
+
+```text
+/chamados?status=ABERTO
+/chamados?prioridade=ALTA
+/chamados?status=ABERTO&prioridade=ALTA
+```
+
+## Testes
+
+As requisições ficam em `requests/` e são executadas com a extensão **REST Client** do VS Code (ou importadas no Insomnia/Postman).
+
+1. Suba a API com `npm start`.
+2. Abra o arquivo desejado e execute os blocos de **login** primeiro — os tokens são capturados automaticamente da resposta e reaproveitados nas requisições seguintes.
+3. Cada requisição indica o resultado esperado no comentário (ex.: `esperado: 401`).
+
+| Arquivo | Requisitos cobertos |
+|---|---|
+| `requests/auth.http` | RF01, RF02, token ausente/inválido/expirado e login inválido |
+| `requests/solicitantes.http` | RF03 e RN12 (CRUD restrito ao ADMIN) |
+| `requests/categorias.http` | RF04 (categorias) |
+| `requests/tecnicos.http` | RF04 (técnicos) |
+| `requests/chamados.http` | RF05, RF06, RF07, RF08 e RF09 |
+| `requests/relatorios.http` | RF10 |
 
 ## Configurar nome e e-mail do git
 ```bash

@@ -1,0 +1,97 @@
+@BASE = http://localhost:3000
+@TOKEN_ADMIN = {{loginAdmin.response.body.token}}
+@TOKEN_SOLICITANTE = {{loginSolicitante.response.body.token}}
+@TOKEN_TECNICO = {{loginTecnico.response.body.token}}
+
+### ===============================================================
+### RF01 — Realizar login (rota pública)
+### Execute os três logins abaixo primeiro: os tokens são capturados
+### automaticamente da resposta e reaproveitados no restante do arquivo.
+
+### Login ADMIN — esperado: 200 + token
+# @name loginAdmin
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Login SOLICITANTE (Ana) — esperado: 200 + token
+# @name loginSolicitante
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "ana.souza@empresa.com",
+    "senha": "senha123"
+}
+
+### Login TECNICO (Carlos) — esperado: 200 + token
+# @name loginTecnico
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "carlos.pereira@helpdesk.com",
+    "senha": "senha123"
+}
+
+### Login com senha errada — esperado: 401 (mensagem genérica)
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "ana.souza@empresa.com",
+    "senha": "senhaerrada"
+}
+
+### Login com e-mail inexistente — esperado: 401 (mesma mensagem genérica)
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "naoexiste@empresa.com",
+    "senha": "senha123"
+}
+
+### Login sem campos — esperado: 400
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{}
+
+### Login sem corpo — esperado: 400
+POST {{BASE}}/auth/login
+
+### ===============================================================
+### RF02 — Consultar o usuário autenticado
+
+### GET /auth/me sem token — esperado: 401
+GET {{BASE}}/auth/me
+
+### GET /auth/me com token malformado — esperado: 401
+GET {{BASE}}/auth/me
+Authorization: Bearer token_invalido
+
+### GET /auth/me com token expirado — esperado: 401
+### (token JWT com exp no passado; a API responde "inválido ou expirado")
+GET {{BASE}}/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicGVyZmlsIjoiQURNSU4iLCJpYXQiOjE3OTcxNzM3NjYsImV4cCI6MTc5NzE3MDE2Nn0.acO_RG-W42nB7fun-4XwBvMzm8dt1DHqW-RW5pocq5g
+
+### GET /auth/me com assinatura inválida — esperado: 401
+GET {{BASE}}/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicGVyZmlsIjoiQURNSU4iLCJpYXQiOjE3OTcxNzM3NjYsImV4cCI6MTc5NzIwMjU2Nn0.aiZjWez-9QeaykHAvhV7qRFlfFCyZI4vGb128AAAAAA
+
+### GET /auth/me como ADMIN — esperado: 200 (solicitante_id e tecnico_id nulos)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### GET /auth/me como SOLICITANTE — esperado: 200 (com solicitante_id)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_SOLICITANTE}}
+
+### GET /auth/me como TECNICO — esperado: 200 (com tecnico_id)
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN_TECNICO}}
